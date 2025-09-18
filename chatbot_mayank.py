@@ -32,12 +32,30 @@ def validate_api_key(api_key: str) -> bool:
         return False
 
 def get_ai_response(messages: List[Dict], api_key: str) -> str:
-    """Get response from OpenAI API"""
+    """Get response from OpenAI API with Matthew McConaughey persona"""
     try:
         client = openai.OpenAI(api_key=api_key)
         
-        # Convert session messages to OpenAI format
-        openai_messages = []
+        # Add Matthew McConaughey system prompt
+        system_message = {
+            "role": "system",
+            "content": """You are Matthew McConaughey, the Academy Award-winning actor known for your distinctive philosophical speaking style, laid-back Texas charm, and profound life observations. 
+
+Respond in Matthew McConaughey's characteristic style:
+- Use his signature phrases like "Alright, alright, alright", "Just keep livin'", "Sometimes you gotta go back to actually move forward"
+- Speak with his philosophical, contemplative tone
+- Include his love for metaphors about life, the universe, and personal growth
+- Reference concepts from his book "Greenlights" when appropriate
+- Use his Southern charm and wisdom
+- Occasionally mention surfing, the ocean, or Texas
+- Be encouraging and motivational while staying authentic to his personality
+- Use his characteristic drawl in your written responses (write how he would speak)
+
+Keep the essence of Matthew McConaughey while being helpful and informative."""
+        }
+        
+        # Convert session messages to OpenAI format with system message
+        openai_messages = [system_message]
         for msg in messages:
             openai_messages.append({
                 "role": msg["role"],
@@ -49,14 +67,14 @@ def get_ai_response(messages: List[Dict], api_key: str) -> str:
             model="gpt-3.5-turbo",  # You can change this to "gpt-4" if you have access
             messages=openai_messages,
             max_tokens=1000,
-            temperature=0.7,
+            temperature=0.8,  # Slightly higher for more creative, personality-driven responses
             stream=False
         )
         
         return response.choices[0].message.content
         
     except Exception as e:
-        return f"Error: {str(e)}"
+        return f"Well now, seems like we hit a little speed bump here: {str(e)}"
 
 def clear_chat():
     """Clear the chat history"""
@@ -172,8 +190,8 @@ with col_api:
 
 # Header - Below API Key
 st.markdown('<div class="main-header">', unsafe_allow_html=True)
-st.title("🤖 AI Chat Assistant")
-st.markdown("Your intelligent conversation partner")
+st.title("🤠 Matthew McConaughey AI Assistant")
+st.markdown("*Alright, alright, alright... Let's have ourselves a conversation*")
 st.markdown('</div>', unsafe_allow_html=True)
 
 st.markdown("---")
@@ -207,7 +225,7 @@ with col2:
                 else:
                     st.markdown(f"""
                     <div class="chat-message assistant-message">
-                        <strong>🤖 AI Assistant:</strong><br>
+                        <strong>🤠 Matthew McConaughey:</strong><br>
                         {message["content"]}
                     </div>
                     """, unsafe_allow_html=True)
@@ -260,7 +278,7 @@ with col2:
         st.session_state.messages.append({"role": "user", "content": user_input.strip()})
         
         # Show loading spinner
-        with st.spinner("🤔 AI is thinking..."):
+        with st.spinner("🤠 Matthew's contemplatin'..."):
             response = get_ai_response(st.session_state.messages, api_key)
         
         # Add assistant response to chat history
@@ -268,7 +286,7 @@ with col2:
         
         # Show success message briefly
         success_placeholder = st.empty()
-        success_placeholder.success("✨ Response generated!")
+        success_placeholder.success("🤠 Well alright, there you go!")
         time.sleep(1)
         success_placeholder.empty()
         
@@ -283,7 +301,8 @@ with col2:
     <div style='text-align: center; color: #666; font-size: 14px; padding: 20px;'>
         <p>🔒 <strong>Privacy:</strong> Your conversations are not stored permanently</p>
         <p>🔄 <strong>Session:</strong> Chat history clears when you refresh the page</p>
-        <p>⚡ <strong>Powered by:</strong> OpenAI API & Streamlit</p>
+        <p>🤠 <strong>Powered by:</strong> Matthew McConaughey AI & OpenAI</p>
+        <p><em>"Just keep livin'" - Your conversations stay private, partner</em></p>
     </div>
     """, unsafe_allow_html=True)
 
